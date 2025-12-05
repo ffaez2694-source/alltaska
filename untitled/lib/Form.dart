@@ -9,15 +9,38 @@ class Login extends StatefulWidget {
 }
 
 class _LoginState extends State<Login> {
+  String text = "";
+  String text2 = "";
+
   TextEditingController _controller = TextEditingController();
   TextEditingController _controller2 = TextEditingController();
+  TextEditingController _controller3 = TextEditingController();
+
+  TextEditingController _controller4 = TextEditingController();
+  TextEditingController _controller5 = TextEditingController();
+
+  String? name = "";
+  String? email = "";
+  String? pass = "";
 
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
-  Future<void> saveName() async {
+  Future<void> setinfo() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setString("username", _controller.text);
     await prefs.setString("password", _controller2.text);
+    await prefs.setString("email", _controller3.text);
+  }
+
+  Future<void> getinfo() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? name = await prefs.getString("username");
+    String? pass = await prefs.getString(
+      "password",
+    );
+    String? email = await prefs.getString(
+      "email",
+    );
   }
 
   @override
@@ -27,15 +50,6 @@ class _LoginState extends State<Login> {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            Container(
-              margin:
-                  EdgeInsets.only(left: 80, right: 80, top: 170, bottom: 20),
-              child: Image.asset(
-                "images/0.png",
-                width: 170,
-                height: 170,
-              ),
-            ),
             Form(
               key: formKey,
               child: Column(
@@ -104,6 +118,7 @@ class _LoginState extends State<Login> {
 
                           return null; // valid
                         },
+                        controller: _controller3,
                       )),
                   Container(
                     padding: EdgeInsets.all(10),
@@ -166,27 +181,47 @@ class _LoginState extends State<Login> {
               ),
               onPressed: () async {
                 if (formKey.currentState!.validate()) {
-                  await saveName();
-                  Navigator.pushReplacementNamed(context, '/Nav');
+                  await setinfo();
                 }
               },
-              child: const Text("Login"),
+              child: const Text("set"),
             ),
-            SizedBox(height: 50),
-            Row(
-              children: [
-                Expanded(child: Divider()),
-                Text(
-                  "DreamSpace",
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 89, 112, 6),
-                    fontWeight: FontWeight.bold,
-                    fontSize: 30,
-                  ),
-                ),
-                Expanded(child: Divider()),
-              ],
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Color.fromARGB(164, 73, 151, 42),
+                foregroundColor: Colors.white,
+                textStyle: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                padding: EdgeInsets.symmetric(horizontal: 100, vertical: 15),
+              ),
+              onPressed: () async {
+                if (formKey.currentState!.validate()) {
+                  await getinfo();
+                }
+              },
+              child: const Text("get"),
             ),
+            Text(name!),
+            Text(email!),
+            Text(pass!),
+            TextField(
+              controller: _controller4,
+            ),
+            TextField(
+              controller: _controller5,
+              onSubmitted: (value) {
+                setState(() {
+                  _controller4.text = _controller5.text;
+                  text2 = _controller4.text;
+                });
+              },
+              onChanged: (value) {
+                setState(() {
+                  text = _controller5.text;
+                });
+              },
+            ),
+            Text(text),
+            Text(text2)
           ],
         ),
       ),
